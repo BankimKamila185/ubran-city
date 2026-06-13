@@ -1,0 +1,41 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "linux-musl-openssl-3.0.x"]
+}
+
+model User {
+  id       String @id @default(uuid())
+  username String @unique
+  password String
+}
+
+model Incident {
+  id          String   @id @default(uuid())
+  title       String
+  description String
+  severity    String   // LOW, MEDIUM, HIGH, CRITICAL
+  status      String   // OPEN, IN_PROGRESS, RESOLVED
+  createdAt   DateTime @default(now())
+}
+
+model Alert {
+  id        String   @id @default(uuid())
+  title     String
+  severity  String   // LOW, MEDIUM, HIGH, CRITICAL
+  status    String   // ACTIVE, RESOLVED
+  timestamp DateTime @default(now())
+}
+
+model Service {
+  id           String   @id @default(uuid())
+  name         String   @unique
+  status       String   // HEALTHY, WARNING, CRITICAL
+  uptime       Float    // Uptime percentage (e.g. 99.9)
+  responseTime Int      // Latency in ms (e.g. 150)
+  updatedAt    DateTime @updatedAt
+}
