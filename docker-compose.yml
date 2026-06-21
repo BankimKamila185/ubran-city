@@ -16,6 +16,8 @@ services:
       interval: 5s
       timeout: 5s
       retries: 5
+    networks:
+      - metrocore-net
 
   backend:
     build:
@@ -36,6 +38,8 @@ services:
         condition: service_healthy
     secrets:
       - jwt_secret
+    networks:
+      - metrocore-net
 
   frontend:
     build:
@@ -51,6 +55,8 @@ services:
       - "3002:3000"
     depends_on:
       - backend
+    networks:
+      - metrocore-net
 
 volumes:
   postgres_data:
@@ -58,3 +64,8 @@ volumes:
 secrets:
   jwt_secret:
     file: ./secrets/jwt_secret.txt
+
+networks:
+  metrocore-net:
+    name: metrocore-net
+    driver: bridge

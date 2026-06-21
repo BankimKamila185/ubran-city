@@ -9,6 +9,8 @@ services:
     volumes:
       - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
       - prometheus_data:/prometheus
+    networks:
+      - metrocore-net
 
   grafana:
     image: grafana/grafana:11.3.0
@@ -24,7 +26,13 @@ services:
       - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
     depends_on:
       - prometheus
+    networks:
+      - metrocore-net
 
 volumes:
   prometheus_data:
   grafana_data:
+
+networks:
+  metrocore-net:
+    external: true
