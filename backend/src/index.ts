@@ -28,10 +28,18 @@ const allowedOrigins = [
   'http://localhost:3002',
   'http://127.0.0.1:3002',
 ];
+
+if (process.env.ALLOWED_ORIGINS) {
+  const envOrigins = process.env.ALLOWED_ORIGINS.split(',').map((o) => o.trim());
+  allowedOrigins.push(...envOrigins);
+}
+
 app.use(
   cors({
     origin: (origin, callback) => {
-      if (!origin || allowedOrigins.includes(origin)) {
+      // Allow requests with no origin, matched origins, or raw IPv4 hosts (for AWS deployments)
+      const isIpOrigin = origin && /^https?:\/\/\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}(:\d+)?$/.test(origin);
+      if (!origin || allowedOrigins.includes(origin) || isIpOrigin) {
         callback(null, true);
       } else {
         callback(new Error('Not allowed by CORS'));
