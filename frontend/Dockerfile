@@ -6,18 +6,17 @@ WORKDIR /app
 # Copy dependency configs
 COPY package*.json ./
 
-# Install all dependencies
-RUN npm install
+# Install only production dependencies to save disk space
+RUN npm install --omit=dev --no-audit --no-fund && npm cache clean --force
 
-# Copy application files
-COPY . .
+# Copy pre-compiled Next.js assets and public files
+COPY .next ./.next
+COPY public ./public
+COPY package.json ./package.json
 
-# Set build-time environment variables to ensure production build defaults
+# Set environment variables
 ENV NODE_ENV=production
 ENV BACKEND_API_URL=http://backend:5000
-
-# Compile production assets
-RUN npm run build
 
 # Expose Next.js port
 EXPOSE 3000

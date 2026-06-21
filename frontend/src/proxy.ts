@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 
 export function proxy(request: NextRequest) {
-  const token = request.cookies.get('__Secure-next-auth-token');
+  const token = request.cookies.get('__Secure-next-auth-token') || request.cookies.get('next-auth-token');
   const { pathname } = request.nextUrl;
 
   // Paths that require authentication

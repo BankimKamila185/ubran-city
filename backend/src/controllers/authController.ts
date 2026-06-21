@@ -37,10 +37,12 @@ export async function login(req: Request, res: Response) {
     );
 
     // Set secure cookie
-    const isProd = process.env.NODE_ENV === 'production';
-    res.cookie('__Secure-next-auth-token', token, {
+    const isSecure = req.secure || req.headers['x-forwarded-proto'] === 'https';
+    const cookieName = isSecure ? '__Secure-next-auth-token' : 'next-auth-token';
+
+    res.cookie(cookieName, token, {
       httpOnly: true,
-      secure: true, // Treat localhost/SSL as secure. Modern browsers support Secure on localhost.
+      secure: isSecure,
       sameSite: 'lax',
       maxAge: 8 * 60 * 60 * 1000, // 8 hours
       path: '/',
@@ -62,9 +64,12 @@ export async function login(req: Request, res: Response) {
 
 export function logout(req: Request, res: Response) {
   // Clear the authentication cookie
-  res.cookie('__Secure-next-auth-token', '', {
+  const isSecure = req.secure || req.headers['x-forwarded-proto'] === 'https';
+  const cookieName = isSecure ? '__Secure-next-auth-token' : 'next-auth-token';
+
+  res.cookie(cookieName, '', {
     httpOnly: true,
-    secure: true,
+    secure: isSecure,
     sameSite: 'lax',
     expires: new Date(0),
     path: '/',

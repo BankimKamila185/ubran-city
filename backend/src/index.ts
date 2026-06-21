@@ -15,6 +15,9 @@ const app = express();
 const PORT = process.env.PORT || 5000;
 const HOST = process.env.HOST || '0.0.0.0';
 
+// Trust the first proxy (Next.js server) to correctly extract the client's IP for rate limiting
+app.set('trust proxy', 1);
+
 // Global Security Middlewares
 app.use(express.json());
 app.use(cookieParser());

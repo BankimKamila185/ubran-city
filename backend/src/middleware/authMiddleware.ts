@@ -10,7 +10,7 @@ export interface AuthenticatedRequest extends Request {
 }
 
 export function authMiddleware(req: AuthenticatedRequest, res: Response, next: NextFunction) {
-  const token = req.cookies['__Secure-next-auth-token'];
+  const token = req.cookies['__Secure-next-auth-token'] || req.cookies['next-auth-token'];
 
   if (!token) {
     // Fail close - deny access
