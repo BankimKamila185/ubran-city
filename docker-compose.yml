@@ -40,6 +40,8 @@ services:
       - jwt_secret
     networks:
       - metrocore-net
+    volumes:
+      - ./backend/dist:/app/dist
 
   frontend:
     build:
