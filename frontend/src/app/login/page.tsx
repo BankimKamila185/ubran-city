@@ -36,7 +36,7 @@ export default function LoginPage() {
       }
 
       // Successful login: redirect to dashboard
-      // Next.js middleware will automatically allow navigation since the HttpOnly cookie is set
+      // Next.js proxy will automatically allow navigation since the HttpOnly cookie is set
       router.push('/');
     } catch (err: any) {
       console.error('Login error:', err);

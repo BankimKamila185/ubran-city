@@ -1,6 +1,7 @@
 import { Response } from 'express';
 import prisma from '../config/db';
 import { AuthenticatedRequest } from '../middleware/authMiddleware';
+import logger from '../utils/logger';
 
 export async function getAlerts(req: AuthenticatedRequest, res: Response) {
   try {
@@ -9,7 +10,7 @@ export async function getAlerts(req: AuthenticatedRequest, res: Response) {
     });
     return res.status(200).json(alerts);
   } catch (error) {
-    console.error('Error fetching alerts:', error);
+    logger.error({ err: error }, 'Failed to fetch alerts');
     return res.status(500).json({ message: 'Failed to retrieve alerts.' });
   }
 }
@@ -36,7 +37,7 @@ export async function createAlert(req: AuthenticatedRequest, res: Response) {
     });
     return res.status(201).json(alert);
   } catch (error) {
-    console.error('Error creating alert:', error);
+    logger.error({ err: error }, 'Failed to create alert');
     return res.status(500).json({ message: 'Failed to create alert.' });
   }
 }
@@ -62,7 +63,7 @@ export async function resolveAlert(req: AuthenticatedRequest, res: Response) {
 
     return res.status(200).json(updated);
   } catch (error) {
-    console.error('Error resolving alert:', error);
+    logger.error({ err: error, alertId: id }, 'Failed to resolve alert');
     return res.status(500).json({ message: 'Failed to resolve alert.' });
   }
 }

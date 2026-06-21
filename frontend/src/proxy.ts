@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 
-export function middleware(request: NextRequest) {
+export function proxy(request: NextRequest) {
   const token = request.cookies.get('__Secure-next-auth-token');
   const { pathname } = request.nextUrl;
 
@@ -29,6 +29,6 @@ export function middleware(request: NextRequest) {
 }
 
 export const config = {
-  // Apply middleware to all routes except Next.js assets, public images, and favicon
+  // Apply proxy to all routes except Next.js assets, public images, and favicon
   matcher: ['/((?!_next/static|_next/image|favicon.ico|api).*)'],
 };

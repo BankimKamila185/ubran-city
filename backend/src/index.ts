@@ -7,6 +7,9 @@ import dashboardRoutes from './routes/dashboardRoutes';
 import incidentRoutes from './routes/incidentRoutes';
 import alertRoutes from './routes/alertRoutes';
 import serviceRoutes from './routes/serviceRoutes';
+import { initializeJwtSecret } from './config/secret';
+import logger from './utils/logger';
+import { metricsRegistry, requestMetricsMiddleware } from './utils/metrics';
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -48,6 +51,20 @@ app.use((req, res, next) => {
 
 // Apply rate limiting to all requests
 app.use(globalLimiter);
+app.use(requestMetricsMiddleware);
+
+app.get('/healthz', (_req, res) => {
+  res.status(200).json({ status: 'ok' });
+});
+
+app.get('/metrics', async (_req, res, next) => {
+  try {
+    res.set('Content-Type', metricsRegistry.contentType);
+    res.end(await metricsRegistry.metrics());
+  } catch (error) {
+    next(error);
+  }
+});
 
 // API Route Mounts
 app.use('/api/auth', authRoutes);
@@ -63,12 +80,29 @@ app.use((req, res) => {
 
 // Error handling middleware (Do not leak SQL or raw system logs to client)
 app.use((err: any, req: express.Request, res: express.Response, next: express.NextFunction) => {
-  console.error('Unhandled Application Error:', err.message || err);
+  logger.error(
+    {
+      err,
+      method: req.method,
+      path: req.path,
+    },
+    'Unhandled application error'
+  );
   res.status(500).json({ message: 'An internal server error occurred.' });
 });
 
-// Start the server
-const server = app.listen(Number(PORT), HOST, () => {
-  console.log(`MetroCore API Server running on http://${HOST}:${PORT}`);
-});
-export default server;
+export async function startServer() {
+  await initializeJwtSecret();
+  return app.listen(Number(PORT), HOST, () => {
+    logger.info({ host: HOST, port: PORT }, 'MetroCore API server started');
+  });
+}
+
+if (require.main === module) {
+  startServer().catch((error) => {
+    logger.fatal({ err: error }, 'Failed to initialize required secrets');
+    process.exit(1);
+  });
+}
+
+export default app;

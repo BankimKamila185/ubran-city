@@ -1,10 +1,11 @@
 import { PrismaClient } from '@prisma/client';
 import * as bcrypt from 'bcrypt';
+import logger from '../src/utils/logger';
 
 const prisma = new PrismaClient();
 
 async function main() {
-  console.log('Seeding database...');
+  logger.info('Seeding database');
 
   // 1. Seed Admin User
   const adminUsername = 'admin';
@@ -21,9 +22,9 @@ async function main() {
         password: hashedPassword,
       },
     });
-    console.log('Admin user created successfully.');
+    logger.info('Admin user created successfully');
   } else {
-    console.log('Admin user already exists.');
+    logger.info('Admin user already exists');
   }
 
   // 2. Seed Services
@@ -48,7 +49,7 @@ async function main() {
       create: service,
     });
   }
-  console.log('Core services seeded.');
+  logger.info('Core services seeded');
 
   // 3. Seed Incidents (if table is empty)
   const incidentCount = await prisma.incident.count();
@@ -81,7 +82,7 @@ async function main() {
         },
       ],
     });
-    console.log('Sample incidents seeded.');
+    logger.info('Sample incidents seeded');
   }
 
   // 4. Seed Alerts (if table is empty)
@@ -111,15 +112,15 @@ async function main() {
         },
       ],
     });
-    console.log('Sample alerts seeded.');
+    logger.info('Sample alerts seeded');
   }
 
-  console.log('Database seeding completed successfully.');
+  logger.info('Database seeding completed successfully');
 }
 
 main()
   .catch((e) => {
-    console.error('Error during seeding:', e);
+    logger.error({ err: e }, 'Error during seeding');
     process.exit(1);
   })
   .finally(async () => {

@@ -1,5 +1,3 @@
-version: '3.8'
-
 services:
   db:
     image: postgres:15-alpine
@@ -7,7 +5,7 @@ services:
     restart: always
     environment:
       POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: MetroCorePostgresPassword2026!
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me-local-only}
       POSTGRES_DB: metrocore
     ports:
       - "5432:5432"
@@ -26,8 +24,8 @@ services:
     container_name: metrocore-backend
     restart: always
     environment:
-      DATABASE_URL: postgresql://postgres:MetroCorePostgresPassword2026!@db:5432/metrocore?schema=public
-      JWT_SECRET: MetroCoreJWTApiConsoleSecretKey2026!
+      DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD:-change-me-local-only}@db:5432/metrocore?schema=public
+      JWT_SECRET_FILE: /run/secrets/jwt_secret
       PORT: 5000
       HOST: 0.0.0.0
       NODE_ENV: production
@@ -36,6 +34,8 @@ services:
     depends_on:
       db:
         condition: service_healthy
+    secrets:
+      - jwt_secret
 
   frontend:
     build:
@@ -54,3 +54,7 @@ services:
 
 volumes:
   postgres_data:
+
+secrets:
+  jwt_secret:
+    file: ./secrets/jwt_secret.txt

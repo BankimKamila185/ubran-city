@@ -1,6 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  turbopack: {
+    root: __dirname,
+  },
   async rewrites() {
     const backendUrl = process.env.BACKEND_API_URL || "http://localhost:5000";
     return [

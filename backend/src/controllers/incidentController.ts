@@ -1,6 +1,7 @@
 import { Response } from 'express';
 import prisma from '../config/db';
 import { AuthenticatedRequest } from '../middleware/authMiddleware';
+import logger from '../utils/logger';
 
 export async function getIncidents(req: AuthenticatedRequest, res: Response) {
   const { search } = req.query;
@@ -22,7 +23,7 @@ export async function getIncidents(req: AuthenticatedRequest, res: Response) {
 
     return res.status(200).json(incidents);
   } catch (error) {
-    console.error('Error fetching incidents:', error);
+    logger.error({ err: error }, 'Failed to fetch incidents');
     return res.status(500).json({ message: 'Failed to retrieve incidents.' });
   }
 }
@@ -57,7 +58,7 @@ export async function createIncident(req: AuthenticatedRequest, res: Response) {
 
     return res.status(201).json(incident);
   } catch (error) {
-    console.error('Error creating incident:', error);
+    logger.error({ err: error }, 'Failed to create incident');
     return res.status(500).json({ message: 'Failed to create incident.' });
   }
 }
@@ -103,7 +104,7 @@ export async function updateIncident(req: AuthenticatedRequest, res: Response) {
 
     return res.status(200).json(updated);
   } catch (error) {
-    console.error('Error updating incident:', error);
+    logger.error({ err: error, incidentId: id }, 'Failed to update incident');
     return res.status(500).json({ message: 'Failed to update incident.' });
   }
 }
@@ -126,7 +127,7 @@ export async function deleteIncident(req: AuthenticatedRequest, res: Response) {
 
     return res.status(200).json({ message: 'Incident deleted successfully.' });
   } catch (error) {
-    console.error('Error deleting incident:', error);
+    logger.error({ err: error, incidentId: id }, 'Failed to delete incident');
     return res.status(500).json({ message: 'Failed to delete incident.' });
   }
 }

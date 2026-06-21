@@ -1,6 +1,7 @@
 import { Response } from 'express';
 import prisma from '../config/db';
 import { AuthenticatedRequest } from '../middleware/authMiddleware';
+import logger from '../utils/logger';
 
 export async function getServices(req: AuthenticatedRequest, res: Response) {
   try {
@@ -9,7 +10,7 @@ export async function getServices(req: AuthenticatedRequest, res: Response) {
     });
     return res.status(200).json(services);
   } catch (error) {
-    console.error('Error fetching services:', error);
+    logger.error({ err: error }, 'Failed to fetch services');
     return res.status(500).json({ message: 'Failed to retrieve services.' });
   }
 }
@@ -60,7 +61,7 @@ export async function updateServiceStatus(req: AuthenticatedRequest, res: Respon
 
     return res.status(200).json(updated);
   } catch (error) {
-    console.error('Error updating service:', error);
+    logger.error({ err: error, serviceId: id }, 'Failed to update service');
     return res.status(500).json({ message: 'Failed to update service status.' });
   }
 }

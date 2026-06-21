@@ -4,6 +4,7 @@ import * as jwt from 'jsonwebtoken';
 import prisma from '../config/db';
 import { getJwtSecret } from '../config/secret';
 import { AuthenticatedRequest } from '../middleware/authMiddleware';
+import logger from '../utils/logger';
 
 export async function login(req: Request, res: Response) {
   const { username, password } = req.body;
@@ -53,7 +54,7 @@ export async function login(req: Request, res: Response) {
       },
     });
   } catch (error) {
-    console.error('Login error:', error);
+    logger.error({ err: error }, 'Login failed');
     // Generic error to avoid leaking details
     return res.status(500).json({ message: 'An internal server error occurred.' });
   }
@@ -89,7 +90,7 @@ export async function me(req: AuthenticatedRequest, res: Response) {
 
     return res.status(200).json({ user });
   } catch (error) {
-    console.error('Me endpoint error:', error);
+    logger.error({ err: error, userId: req.user.id }, 'Failed to load authenticated user');
     return res.status(500).json({ message: 'An internal server error occurred.' });
   }
 }

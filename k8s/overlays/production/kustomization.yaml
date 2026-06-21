@@ -1,0 +1,30 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: metrocore
+
+resources:
+  - ../../base
+
+# BUG 1 FIX: Image references now use AWS ECR repository paths that match
+# what Terraform provisions: <account>.dkr.ecr.<region>.amazonaws.com/metrocore/backend
+# and metrocore/frontend.  The full registry URL is injected by Jenkins via
+# `kubectl set image` after the kustomize apply, so the newName here is the
+# placeholder used for local resolution in base/.
+images:
+  - name: metrocore-backend
+    newName: metrocore/backend
+    newTag: latest
+  - name: metrocore-frontend
+    newName: metrocore/frontend
+    newTag: latest
+
+patches:
+  - target:
+      kind: Ingress
+      name: metrocore
+    patch: |-
+      - op: replace
+        path: /spec/rules/0/host
+        value: metrocore.example.com
+

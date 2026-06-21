@@ -1,0 +1,16 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: metrocore
+
+resources:
+  - ../../base
+  - postgres.yaml
+
+images:
+  - name: metrocore-backend
+    newName: metrocore-backend
+    newTag: latest
+  - name: metrocore-frontend
+    newName: metrocore-frontend
+    newTag: latest

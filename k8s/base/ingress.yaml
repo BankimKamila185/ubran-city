@@ -1,0 +1,23 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: metrocore
+  namespace: metrocore
+  # BUG 3 FIX: The deprecated `kubernetes.io/ingress.class` annotation has been
+  # removed.  Modern Kubernetes clusters (1.18+) — including EKS — use the
+  # `spec.ingressClassName` field instead.  Using the annotation caused the
+  # Ingress to be silently ignored by the ingress controller on newer clusters.
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: metrocore.local
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: metrocore-frontend
+                port:
+                  name: http
+

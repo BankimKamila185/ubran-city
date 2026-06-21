@@ -16,7 +16,7 @@ export default function Topbar() {
       case '/':
         return 'Operations Dashboard';
       case '/incidents':
-        return 'Incident Incident Room';
+        return 'Incident Room';
       case '/alerts':
         return 'Active Alerts Feed';
       case '/services':

@@ -1,6 +1,7 @@
 import { Response } from 'express';
 import prisma from '../config/db';
 import { AuthenticatedRequest } from '../middleware/authMiddleware';
+import logger from '../utils/logger';
 import { getMumbaiTelemetry } from '../utils/mumbaiTelemetry';
 
 export async function getDashboardStats(req: AuthenticatedRequest, res: Response) {
@@ -16,8 +17,8 @@ export async function getDashboardStats(req: AuthenticatedRequest, res: Response
           responseTime: Math.round(mumbai.pm25 + 70), // Latency based on PM2.5 metric
         },
       });
-    } catch (e) {
-      console.error('Failed to sync Environment Service telemetry:', e);
+    } catch (error) {
+      logger.error({ err: error }, 'Failed to sync Environment Service telemetry');
     }
 
     // Automatically trigger an active alert in database if Mumbai AQI is elevated
@@ -76,7 +77,7 @@ export async function getDashboardStats(req: AuthenticatedRequest, res: Response
       mumbai,
     });
   } catch (error) {
-    console.error('Error fetching dashboard stats:', error);
+    logger.error({ err: error }, 'Failed to fetch dashboard stats');
     return res.status(500).json({ message: 'Failed to retrieve dashboard data.' });
   }
 }

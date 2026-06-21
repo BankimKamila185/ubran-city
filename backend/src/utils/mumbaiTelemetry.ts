@@ -1,3 +1,5 @@
+import logger from './logger';
+
 export interface MumbaiTelemetryData {
   aqi: number;
   pm25: number;
@@ -66,7 +68,7 @@ export async function getMumbaiTelemetry(): Promise<MumbaiTelemetryData> {
 
     return cachedData;
   } catch (error) {
-    console.error('Error fetching live Mumbai telemetry:', error);
+    logger.error({ err: error }, 'Failed to fetch live Mumbai telemetry');
     
     // Return stale cache if available, else nominal fallback data
     if (cachedData) {
